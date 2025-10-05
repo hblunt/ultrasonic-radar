@@ -1,0 +1,35 @@
+/******************************************************************************
+ * I2C_ReadByte
+ * Read single byte from I2C slave (no register address - direct read)
+ *****************************************************************************/
+bool I2C_ReadByte(uint8_t slave_addr, uint8_t *data) {
+    uint32_t timeout;
+
+    // Wait until bus is not busy
+    timeout = I2C_TIMEOUT;
+    while ((I2C2->MCS & (1 << 0)) && timeout--);
+    if (timeout == 0) return false;
+
+    // Set slave address for read (R/S = 1)
+    I2C2->MSA = (slave_addr << 1) | 0x01;
+
+    // Single byte read: START + RUN + STOP
+    I2C2->MCS = 0x07;  // START | RUN | STOP
+
+    timeout = I2C_TIMEOUT;
+    while ((I2C2->MCS & (1 << 0)) && timeout--);
+    if (timeout == 0) return false;
+
+    // Check for errors
+    if (I2C2->MCS & (1 << 1)) {  // ERROR bit
+        return false;
+    }
+    if (I2C2->MCS & (1 << 2)) {  // ADRACK bit (no acknowledge)
+        return false;
+    }
+
+    // Read data
+    *data = I2C2->MDR & 0xFF;
+
+    return true;
+}

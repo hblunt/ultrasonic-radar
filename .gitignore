@@ -1,0 +1,19 @@
+# Keil µVision build outputs
+Objects/
+Listings/
+*.uvguix.*
+EventRecorderStub.scvd
+
+# User-specific files
+*.uvoptx
+
+# Compiled libraries (keeping source code only)
+*.lib
+
+# RTE (Runtime Environment) generated files
+RTE/
+
+# Temporary files
+*.tmp
+*.bak
+*~
